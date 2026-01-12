@@ -41,7 +41,20 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     #         )
     
     # Create new user
-    return user_crud.create_user(db=db, user=user)
+    new_user = user_crud.create_user(db=db, user=user)
+    
+    # Send verification email
+    try:
+        from app.crud import email_verification as email_crud
+        verification, message = email_crud.create_email_verification(db, new_user)
+        if verification is None:
+            # User created but email failed to send
+            print(f"Warning: Failed to send verification email to {user.email}: {message}")
+    except Exception as e:
+        # User created but email verification setup failed
+        print(f"Warning: Email verification setup failed: {str(e)}")
+    
+    return new_user
 
 
 @router.post("/create-super-user", response_model=UserResponse)

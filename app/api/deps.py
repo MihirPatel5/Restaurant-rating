@@ -56,3 +56,37 @@ async def get_current_super_user(current_user: User = Depends(get_current_active
             detail="Not enough permissions. Super user access required."
         )
     return current_user
+
+
+async def get_current_verified_user(current_user: User = Depends(get_current_active_user)):
+    """Get current user and check if email is verified"""
+    if not current_user.is_email_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Email verification required. Please verify your email address to continue."
+        )
+    return current_user
+
+
+async def get_current_verified_super_user(current_user: User = Depends(get_current_verified_user)):
+    """Get current user and check if both email is verified and user is super user"""
+    # Check role in multiple ways to handle different enum/string scenarios
+    user_role = current_user.role
+    is_super_user = False
+    
+    if hasattr(user_role, 'value'):
+        # It's an enum
+        is_super_user = user_role.value == "super_user"
+    elif isinstance(user_role, str):
+        # It's a string
+        is_super_user = user_role == "super_user"
+    else:
+        # Try to convert to string
+        is_super_user = str(user_role) == "super_user"
+    
+    if not is_super_user:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Not enough permissions. Super user access required."
+        )
+    return current_user

@@ -24,6 +24,7 @@ class UserUpdate(BaseModel):
 class UserResponse(UserBase):
     id: int
     is_active: bool
+    is_email_verified: bool
     role: UserRole
     created_at: datetime
     updated_at: Optional[datetime] = None

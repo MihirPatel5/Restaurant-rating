@@ -1,3 +1,6 @@
-from app.crud import user, restaurant, vote
+from . import user
+from . import restaurant
+from . import vote
+from . import email_verification
 
-__all__ = ["user", "restaurant", "vote"]
+__all__ = ["user", "restaurant", "vote", "email_verification"]

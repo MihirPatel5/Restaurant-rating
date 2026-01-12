@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.crud import vote as vote_crud, restaurant as restaurant_crud
 from app.schemas.vote import VoteCreate, VoteResponse, VoteResult, DailyVoteSummary, Winner
-from app.api.deps import get_current_active_user
+from app.api.deps import get_current_active_user, get_current_verified_user
 from app.models.user import User
 
 router = APIRouter()
@@ -15,7 +15,7 @@ router = APIRouter()
 def create_vote(
     vote: VoteCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_active_user)
+    current_user: User = Depends(get_current_verified_user)  # Only verified users can vote
 ):
     # Check if restaurant exists
     restaurant = restaurant_crud.get_restaurant(db, restaurant_id=vote.restaurant_id)

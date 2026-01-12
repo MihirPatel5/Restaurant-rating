@@ -7,7 +7,7 @@ from app.schemas.restaurant import (
     RestaurantCreate, RestaurantResponse, RestaurantUpdate, 
     RestaurantLeaderboard
 )
-from app.api.deps import get_current_active_user, get_current_super_user
+from app.api.deps import get_current_active_user, get_current_super_user, get_current_verified_super_user
 from app.models.user import User, UserRole
 
 router = APIRouter()
@@ -17,7 +17,7 @@ router = APIRouter()
 def create_restaurant(
     restaurant: RestaurantCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_super_user)  # Only super users can create restaurants
+    current_user: User = Depends(get_current_verified_super_user)  # Only verified super users can create restaurants
 ):
     return restaurant_crud.create_restaurant(db=db, restaurant=restaurant, owner_id=current_user.id)
 
